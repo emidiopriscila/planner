@@ -1,0 +1,4 @@
+const V='planner-2',ARQ=['./','index.html','manifest.webmanifest','icone-192.png','icone-512.png','figtree-400.woff2','figtree-600.woff2','figtree-700.woff2','young-serif.woff2'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planner-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(caches.open(V).then(async c=>{const g=await c.match(e.request,{ignoreSearch:true}),r=fetch(e.request).then(x=>{if(x.ok)c.put(e.request,x.clone());return x});if(g){e.waitUntil(r.catch(()=>{}));return g}return r}))});
